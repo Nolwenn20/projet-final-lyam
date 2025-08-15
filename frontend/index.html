@@ -1,0 +1,584 @@
+\<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>API de Gestion de Transactions Numériques</title>
+    <style>
+        :root {
+            --primary: #1976d2;
+            --primary-dark: #1565c0;
+            --error: #d32f2f;
+            --success: #388e3c;
+            --warning: #ffa000;
+            --text: #333;
+            --bg: #f5f5f5;
+            --card-bg: #fff;
+        }
+        
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        
+        header {
+            background-color: var(--primary);
+            color: white;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        header h1 {
+            margin-bottom: 10px;
+        }
+        
+        .auteur {
+            font-style: italic;
+            margin-bottom: 15px;
+        }
+        
+        .nav {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .nav button {
+            background-color: var(--primary-dark);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+        
+        .nav button:hover {
+            background-color: #0d47a1;
+        }
+        
+        .nav button.active {
+            background-color: #0d47a1;
+            font-weight: bold;
+        }
+        
+        .page-section {
+            display: none;
+            background-color: var(--card-bg);
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .page-section.active {
+            display: block;
+        }
+        
+        .page-section h2 {
+            margin-bottom: 20px;
+            color: var(--primary);
+            border-bottom: 2px solid var(--primary);
+            padding-bottom: 10px;
+        }
+        
+        /* Table Styles */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+        }
+        
+        table th, table td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        table th {
+            background-color: var(--primary);
+            color: white;
+            font-weight: bold;
+        }
+        
+        table tr:nth-child(even) {
+            background-color: #f2f2f2;
+        }
+        
+        table tr:hover {
+            background-color: #e9e9e9;
+        }
+        
+        /* Card Styles for Mobile */
+        .card-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .card {
+            background-color: var(--card-bg);
+            padding: 15px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        /* Status Badges */
+        .status {
+            padding: 3px 8px;
+            border-radius: 3px;
+            font-size: 0.9em;
+            font-weight: 500;
+        }
+        
+        .status.validee {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+        }
+        
+        .status.en_attente {
+            background-color: #fff8e1;
+            color: #ff8f00;
+        }
+        
+        .status.annulee {
+            background-color: #ffebee;
+            color: #c62828;
+        }
+        
+        /* Toast Notification */
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: #1976d2;
+            color: white;
+            padding: 15px 20px;
+            border-radius: 4px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            transform: translateY(100px);
+            opacity: 0;
+            transition: all 0.3s ease;
+            z-index: 1000;
+        }
+        
+        .toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+        
+        .toast.error {
+            background-color: var(--error);
+        }
+        
+        .toast.success {
+            background-color: var(--success);
+        }
+        
+        /* Loader */
+        .loader {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid var(--primary);
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 40px auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        /* API Status */
+        #api-status {
+            margin-top: 20px;
+            font-weight: bold;
+        }
+        
+        /* Liens */
+        .liens {
+            margin: 15px 0;
+        }
+        
+        .liens a {
+            color: white;
+            text-decoration: none;
+            margin: 0 10px;
+        }
+        
+        .liens a:hover {
+            text-decoration: underline;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .nav {
+                flex-direction: column;
+            }
+            
+            table {
+                font-size: 0.9em;
+            }
+            
+            table th, table td {
+                padding: 8px 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🏦 API de Gestion de Transactions Numériques</h1>
+            <p class="auteur">Auteur : <strong>Lionnel Yemele – Institut Teccart</strong></p>
+            <nav class="nav">
+                <button data-page="accueil">Accueil</button>
+                <button data-page="users">Utilisateurs</button>
+                <button data-page="transactions">Transactions</button>
+                <button data-page="services">Services</button>
+                <button data-page="taux">Taux de changes</button>
+            </nav>
+        </header>
+
+        <section id="page-accueil" class="page-section active">
+            <section id="api-info">
+                <p id="api-description">Chargement en cours...</p>
+                <h3>Services supportés:</h3>
+                <ul id="services-supportes"></ul>
+                <div class="liens">
+                    <a href="/docs" target="_blank">Documentation Swagger</a>
+                    <a href="/redoc" target="_blank">ReDoc</a>
+                </div>
+                <p id="api-status"></p>
+            </section>
+        </section>
+
+        <section id="page-users" class="page-section">
+            <h2>Utilisateurs</h2>
+            <div id="users-list">Chargement en cours...</div>
+        </section>
+
+        <section id="page-transactions" class="page-section">
+            <h2>Transactions</h2>
+            <div id="transactions-list">Chargement en cours...</div>
+        </section>
+
+        <section id="page-services" class="page-section">
+            <h2>Services</h2>
+            <div id="services-list">Chargement en cours...</div>
+        </section>
+
+        <section id="page-taux" class="page-section">
+            <h2>Taux de change</h2>
+            <div id="taux-list">Chargement en cours...</div>
+        </section>
+    </div>
+
+    <script>
+        window.addEventListener('DOMContentLoaded', async () => {
+            // Toast notification
+            function showToast(msg, type = 'info') {
+                let toast = document.createElement('div');
+                toast.className = `toast ${type}`;
+                toast.textContent = msg;
+                document.body.appendChild(toast);
+                
+                setTimeout(() => toast.classList.add('show'), 50);
+                setTimeout(() => {
+                    toast.classList.remove('show');
+                    setTimeout(() => toast.remove(), 500);
+                }, 3000);
+            }
+
+            // Navigation
+            const sections = {
+                accueil: document.getElementById('page-accueil'),
+                users: document.getElementById('page-users'),
+                transactions: document.getElementById('page-transactions'),
+                services: document.getElementById('page-services'),
+                taux: document.getElementById('page-taux')
+            };
+
+            const navButtons = document.querySelectorAll('.nav button');
+            navButtons.forEach(btn => {
+                btn.addEventListener('click', e => {
+                    Object.values(sections).forEach(sec => sec.classList.remove('active'));
+                    navButtons.forEach(b => b.classList.remove('active'));
+                    
+                    btn.classList.add('active');
+                    const page = btn.getAttribute('data-page');
+                    if (sections[page]) sections[page].classList.add('active');
+                    
+                    // Load data when section is clicked
+                    switch(page) {
+                        case 'users': loadUsers(); break;
+                        case 'transactions': loadTransactions(); break;
+                        case 'services': loadServices(); break;
+                        case 'taux': loadTaux(); break;
+                    }
+                });
+            });
+
+            // Set default active section
+            navButtons[0].classList.add('active');
+            sections.accueil.classList.add('active');
+
+            // Table rendering function
+            function renderTable(container, columns, rows, emptyMsg = 'Aucune donnée à afficher') {
+                if (!rows || rows.length === 0) {
+                    container.innerHTML = `<div class="empty-message">${emptyMsg}</div>`;
+                    return;
+                }
+
+                // Mobile view: cards
+                if (window.innerWidth <= 768) {
+                    let cards = rows.map(row => {
+                        let html = columns.map(col => {
+                            let label = `<strong>${col.label} :</strong> `;
+                            let val = row[col.key];
+                            
+                            if (col.key === 'statut') {
+                                let cls = val === 'validee' ? 'status validee' : 
+                                         val === 'en_attente' ? 'status en_attente' : 
+                                         val === 'annulee' ? 'status annulee' : '';
+                                return `${label}<span class='${cls}'>${val || ''}</span>`;
+                            }
+                            
+                            if (typeof val === 'boolean') {
+                                return `${label}<span style='color:${val ? '#388e3c':'#e53935'};font-weight:600;'>${val ? 'Oui' : 'Non'}</span>`;
+                            }
+                            
+                            return `${label}${val !== undefined && val !== null ? val : ''}`;
+                        }).join('<br>');
+                        
+                        return `<div class='card'>${html}</div>`;
+                    }).join('');
+                    
+                    container.innerHTML = `<div class='card-list'>${cards}</div>`;
+                    return;
+                }
+
+                // Desktop view: table
+                let thead = '<thead><tr>' + columns.map(col => `<th>${col.label}</th>`).join('') + '</tr></thead>';
+                
+                let tbody = '<tbody>' + rows.map(row => {
+                    return '<tr>' + columns.map(col => {
+                        let val = row[col.key];
+                        
+                        if (col.key === 'statut') {
+                            let cls = val === 'validee' ? 'status validee' : 
+                                     val === 'en_attente' ? 'status en_attente' : 
+                                     val === 'annulee' ? 'status annulee' : '';
+                            return `<td><span class='${cls}'>${val || ''}</span></td>`;
+                        }
+                        
+                        if (typeof val === 'boolean') {
+                            return `<td><span style='color:${val ? '#388e3c':'#e53935'};font-weight:600;'>${val ? 'Oui' : 'Non'}</span></td>`;
+                        }
+                        
+                        return `<td>${val !== undefined && val !== null ? val : ''}</td>`;
+                    }).join('') + '</tr>';
+                }).join('') + '</tbody>';
+                
+                container.innerHTML = `<table>${thead}${tbody}</table>`;
+            }
+
+            function showLoader(container) {
+                container.innerHTML = "<div class='loader'></div>";
+            }
+
+            function showError(container, msg) {
+                container.innerHTML = `<div class="error-message">${msg}</div>`;
+            }
+
+            // Data loading functions
+            async function loadUsers() {
+                const el = document.getElementById('users-list');
+                showLoader(el);
+                
+                try {
+                    const res = await fetch('http://localhost:8000/api/v1/users');
+                    if (!res.ok) throw new Error(`Erreur HTTP ${res.status}`);
+                    
+                    let data = await res.json();
+                    if (data.items) data = data.items; // Handle paginated responses
+                    
+                    renderTable(el, [
+                        {key: 'id', label: 'ID'},
+                        {key: 'nom', label: 'Nom'},
+                        {key: 'prenom', label: 'Prénom'},
+                        {key: 'email', label: 'Email'},
+                        {key: 'role', label: 'Rôle'},
+                        {key: 'telephone', label: 'Téléphone'},
+                        {key: 'is_active', label: 'Actif'}
+                    ], data, 'Aucun utilisateur trouvé.');
+                } catch (error) {
+                    console.error('Error loading users:', error);
+                    showError(el, 'Erreur de chargement des utilisateurs');
+                    showToast('Erreur de chargement des utilisateurs', 'error');
+                }
+            }
+
+            async function loadTransactions() {
+                const el = document.getElementById('transactions-list');
+                showLoader(el);
+                
+                try {
+                    const res = await fetch('http://localhost:8000/api/v1/transactions');
+                    if (!res.ok) throw new Error(`Erreur HTTP ${res.status}`);
+                    
+                    let data = await res.json();
+                    if (data.items) data = data.items;
+                    
+                    // Format dates if needed
+                    data = data.map(tx => ({
+                        ...tx,
+                        date_transaction: tx.date_transaction ? new Date(tx.date_transaction).toLocaleString() : ''
+                    }));
+                    
+                    renderTable(el, [
+                        {key: 'id', label: 'ID'},
+                        {key: 'numero_transaction', label: 'Numéro'},
+                        {key: 'client_id', label: 'Client ID'},
+                        {key: 'service_id', label: 'Service ID'},
+                        {key: 'montant_envoye', label: 'Montant envoyé'},
+                        {key: 'devise_source', label: 'Devise source'},
+                        {key: 'montant_recu', label: 'Montant reçu'},
+                        {key: 'devise_destination', label: 'Devise destination'},
+                        {key: 'statut', label: 'Statut'},
+                        {key: 'date_transaction', label: 'Date'}
+                    ], data, 'Aucune transaction trouvée.');
+                } catch (error) {
+                    console.error('Error loading transactions:', error);
+                    showError(el, 'Erreur de chargement des transactions');
+                    showToast('Erreur de chargement des transactions', 'error');
+                }
+            }
+
+            async function loadServices() {
+                const el = document.getElementById('services-list');
+                showLoader(el);
+                
+                try {
+                    const res = await fetch('http://localhost:8000/api/v1/services');
+                    if (!res.ok) throw new Error(`Erreur HTTP ${res.status}`);
+                    
+                    let data = await res.json();
+                    if (data.items) data = data.items;
+                    
+                    renderTable(el, [
+                        {key: 'id', label: 'ID'},
+                        {key: 'nom', label: 'Nom'},
+                        {key: 'description', label: 'Description'},
+                        {key: 'commission_rate', label: 'Commission (%)'},
+                        {key: 'is_active', label: 'Actif'}
+                    ], data, 'Aucun service trouvé.');
+                } catch (error) {
+                    console.error('Error loading services:', error);
+                    showError(el, 'Erreur de chargement des services');
+                    showToast('Erreur de chargement des services', 'error');
+                }
+            }
+
+            async function loadTaux() {
+                const el = document.getElementById('taux-list');
+                showLoader(el);
+                
+                try {
+                    const res = await fetch('http://localhost:8000/api/v1/taux');
+                    if (!res.ok) throw new Error(`Erreur HTTP ${res.status}`);
+                    
+                    let data = await res.json();
+                    if (data.items) data = data.items;
+                    
+                    // Format dates if needed
+                    data = data.map(tx => ({
+                        ...tx,
+                        date_effective: tx.date_effective ? new Date(tx.date_effective).toLocaleDateString() : ''
+                    }));
+                    
+                    renderTable(el, [
+                        {key: 'id', label: 'ID'},
+                        {key: 'devise_source', label: 'Devise source'},
+                        {key: 'devise_destination', label: 'Devise destination'},
+                        {key: 'taux', label: 'Taux'},
+                        {key: 'date_effective', label: 'Date effective'},
+                        {key: 'is_active', label: 'Actif'}
+                    ], data, 'Aucun taux de change trouvé.');
+                } catch (error) {
+                    console.error('Error loading exchange rates:', error);
+                    showError(el, 'Erreur de chargement des taux de change');
+                    showToast('Erreur de chargement des taux de change', 'error');
+                }
+            }
+
+            // Initialize the app
+            async function init() {
+                const desc = document.getElementById('api-description');
+                const servicesList = document.getElementById('services-supportes');
+                const status = document.getElementById('api-status');
+                
+                try {
+                    const res = await fetch('http://localhost:8000/');
+                    if (!res.ok) throw new Error('API non accessible');
+                    
+                    const data = await res.json();
+                    desc.textContent = data.description || 'Description non disponible';
+                    
+                    // Clear and populate services list
+                    servicesList.innerHTML = '';
+                    if (data.services_supportes && data.services_supportes.length > 0) {
+                        data.services_supportes.forEach(service => {
+                            const li = document.createElement('li');
+                            li.textContent = service;
+                            servicesList.appendChild(li);
+                        });
+                    } else {
+                        servicesList.innerHTML = '<li>Aucun service listé</li>';
+                    }
+                    
+                    status.textContent = data.status ? `🟢 ${data.status}` : 'Statut inconnu';
+                    status.style.color = '#2e7d32';
+                    
+                    // Preload data for better user experience
+                    await Promise.all([
+                        loadUsers(),
+                        loadTransactions(),
+                        loadServices(),
+                        loadTaux()
+                    ].map(p => p.catch(e => console.error('Preload error:', e))));
+                    
+                } catch (error) {
+                    console.error('Initialization error:', error);
+                    desc.textContent = 'Impossible de contacter l\'API. Vérifiez que le serveur est en cours d\'exécution.';
+                    servicesList.innerHTML = '';
+                    status.textContent = '🔴 API inaccessible';
+                    status.style.color = '#c62828';
+                    showToast('Impossible de se connecter à l\'API', 'error');
+                }
+            }
+
+            // Start the application
+            init();
+        });
+    </script>
+</body>
+</html>
